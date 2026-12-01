@@ -97,7 +97,9 @@ front of him.
   registered with a factor of 4 (`seg2:152a`), so 4 × 4 = 16 ms. The story step runs on the 50 ms
   `WM_TIMER` (actual 55 ms granularity on Windows 3.1). Both are emulated.
 - Additive lagged generator over a 56-word table (`DS:1CE6`), warmed up by discarding
-  `time() & 0xFFFF` numbers.
+  `time() & 0xFFFF` numbers. In the build whose window title at `DS:1CD4` reads `Screen Antics I`, the
+  title is two bytes longer, so the RNG state and `WAVESFX%d` that follow it sit two bytes further on
+  (`DS:1CE8`).
 - Sounds: `WAVESFX1..25` resources (11 and 13 are missing), 8-bit, 11,025 Hz; a new sound cuts
   the previous one. `WAVESFX25` is the chime played when the chapter of the day starts. The play routine
   (`seg5:00ba`) returns unless `Sounds` (`DS:00BC`) is set, the id is 1..25 and its far pointer in the table at
