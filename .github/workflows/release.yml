@@ -16,7 +16,6 @@ env:
 jobs:
   plan:
     name: Plan release
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -24,6 +23,12 @@ jobs:
       skipped: ${{ steps.next.outputs.skipped }}
       resume: ${{ steps.next.outputs.resume }}
     steps:
+      # Fail rather than skip: a skipped plan would leave a green run that released nothing.
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases are made from main, not $GITHUB_REF."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
