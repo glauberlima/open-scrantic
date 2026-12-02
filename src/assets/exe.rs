@@ -1,7 +1,7 @@
 //! Data read from the original SCRANTIC.SCR (Win16 NE executable): sound effects and the
 //! logic tables (scene catalog, walk routes, RNG seed table, whitecap animations).
 //! Nothing from the original is embedded in this program; offsets below were found by
-//! disassembling the 1992 build and are validated against known strings at load time.
+//! disassembling version 1.01 (January 1993) and are validated against known strings at load time.
 
 use std::collections::HashMap;
 
@@ -60,12 +60,12 @@ const PATH_JUMP_TABLE: usize = 0x04FB;
 /// Largest total of WAVE bytes decoded; the genuine sounds are far below this.
 const MAX_SOUND_BYTES: usize = 16 << 20;
 
-/// The window title string at `DS:1CD4` in the first release (September 1992), two bytes longer than in 1.01.
+/// The window title string at `DS:1CD4` in version 1.0 (September 1992), two bytes longer than in 1.01.
 const TITLE_SCREEN_ANTICS_I: &[u8] = b"Screen Antics I\0";
 
 /// How far the data after the window title at `DS:1CD4` (the RNG state at `DS:1CE2` and `WAVESFX%d` at
-/// `DS:1D56`) sits from where it is in version 1.01 (January 1993), or `None` for an unknown build. The first
-/// release (September 1992) agrees with 1.01 up to that title, which reads `Screen Antics I` there and moves
+/// `DS:1D56`) sits from where it is in version 1.01 (January 1993), or `None` for an unknown build. Version 1.0
+/// (September 1992) agrees with 1.01 up to that title, which reads `Screen Antics I` there and moves
 /// everything after it two bytes on.
 fn build_shift(ds: &[u8]) -> Option<usize> {
     if ds.get(0x1681..0x168D) != Some(b"ACTIVITY.ADS".as_slice()) {
@@ -85,7 +85,7 @@ impl ExeData {
         let ds = ne.segment(DATA_SEGMENT)?;
         let Some(shift) = build_shift(ds) else {
             return Err(AssetError::Format(
-                "unsupported SCRANTIC.SCR build (expected the 1992 release)".into(),
+                "unsupported SCRANTIC.SCR build (expected version 1.0 or 1.01)".into(),
             ));
         };
 
