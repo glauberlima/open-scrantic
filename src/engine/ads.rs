@@ -373,7 +373,7 @@ impl AdsRuntime {
                     s.end_time = now.wrapping_add(n.unsigned_abs());
                 }
             }
-            s.plays += 1;
+            s.plays = s.plays.wrapping_add(1);
         }
     }
 
@@ -476,7 +476,7 @@ impl AdsRuntime {
                 let q = self.eval_cond(p)?;
                 let cur = self.cur;
                 if self.cond {
-                    self.tags[cur].counter += 1;
+                    self.tags[cur].counter = self.tags[cur].counter.wrapping_add(1);
                     self.tags[cur].resume = Some(p);
                     self.run_block(q, rng);
                     None
