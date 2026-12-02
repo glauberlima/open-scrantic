@@ -64,7 +64,7 @@ impl Options {
     /// The sound output; a preview has none.
     pub fn audio(&self, run: &Config) -> Option<audio::Audio> {
         match self.surface {
-            Surface::Fullscreen => audio::Audio::new(run.soft_audio),
+            Surface::Fullscreen if run.sounds => audio::Audio::new(run.soft_audio),
             _ => None,
         }
     }

@@ -85,9 +85,9 @@ impl Options {
         }
     }
 
-    /// The sound output.
+    /// The sound output; none when sounds are off, so the device is not held open for silence.
     pub fn audio(&self, run: &Config) -> Option<audio::Audio> {
-        audio::Audio::new(run.soft_audio)
+        run.sounds.then(|| audio::Audio::new(run.soft_audio)).flatten()
     }
 }
 
