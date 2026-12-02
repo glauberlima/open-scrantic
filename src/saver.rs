@@ -123,9 +123,15 @@ pub fn start() -> Option<Options> {
 }
 
 /// Text for a failure to load the screensaver files. When they are missing it says where to put them, and
-/// creates that folder so that it only takes pasting them in.
+/// creates that folder so that it only takes pasting them in. That is the install already found (a folder
+/// with `SCRANTIC.SCR`, which is read even when incomplete), else the user folder.
 fn data_error_message(e: &assets::AssetError) -> String {
-    match (e, open_scrantic::user_dir()) {
+    let dirs = open_scrantic::data_dirs();
+    let target = assets::locate(&dirs)
+        .map(std::path::Path::to_path_buf)
+        .ok()
+        .or_else(open_scrantic::user_dir);
+    match (e, target) {
         (assets::AssetError::Missing(_), Some(dir)) => {
             let _ = std::fs::create_dir_all(&dir);
             format!(
