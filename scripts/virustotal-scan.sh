@@ -50,10 +50,11 @@ scan_binary() {
     status=$(echo "$analysis_response" | jq -r '.data.attributes.status')
     if [ "$status" = "completed" ]; then
       local malicious total sha256
-      malicious=$(echo "$analysis_response" | jq -r '.data.attributes.stats.malicious')
+      malicious=$(echo "$analysis_response" | jq -r '.data.attributes.stats.malicious // 0')
       # total = sum of all stat categories
-      total=$(echo "$analysis_response" | jq '[.data.attributes.stats | to_entries[].value] | add')
-      sha256=$(echo "$analysis_response" | jq -r '.meta.file_info.sha256')
+      total=$(echo "$analysis_response" | jq '[(.data.attributes.stats // {}) | to_entries[].value] | add // 0')
+      # Hashed locally: the report link must not depend on the response carrying it.
+      sha256=$(sha256sum "$path" | cut -d' ' -f1)
       echo "${name}|${malicious}|${total}|${sha256}|https://www.virustotal.com/gui/file/${sha256}"
       echo "Done: $name — $malicious/$total engines flagged" >&2
       return
