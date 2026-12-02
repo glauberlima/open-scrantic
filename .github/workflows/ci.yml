@@ -113,4 +113,5 @@ jobs:
         run: |
           cargo build --locked --release --features screensaver
           # /a (change password) is a switch the screensaver ignores: it must exit at once with status 0.
-          target/release/open-scrantic.exe /a
+          # MSYS_NO_PATHCONV: Git Bash would otherwise pass /a to the program as the path A:/.
+          MSYS_NO_PATHCONV=1 target/release/open-scrantic.exe /a
