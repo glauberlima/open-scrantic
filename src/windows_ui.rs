@@ -285,6 +285,7 @@ pub fn settings_dialog(initial: [bool; 6], owner: Option<isize>) -> Option<[bool
             font,
         );
         let (check_w, row) = (px(CHECKBOX_W), px(24));
+        let mut missing = false;
         for (i, label) in LABELS.iter().enumerate() {
             let id = FIRST_CHECKBOX + i as i32;
             let y = px(40) + row * i as i32;
@@ -298,7 +299,17 @@ pub fn settings_dialog(initial: [bool; 6], owner: Option<isize>) -> Option<[bool
                 id,
                 font,
             );
+            missing |= check.is_null();
             SendMessageW(check, BM_SETCHECK, usize::from(initial[i]), 0);
+        }
+        // A missing checkbox would read as unchecked on OK and overwrite the saved option: give up instead.
+        if missing {
+            DestroyWindow(hwnd);
+            UnregisterClassW(class.as_ptr(), instance);
+            if !message_font.is_null() {
+                DeleteObject(message_font);
+            }
+            return None;
         }
         let (button_w, gap, y, button_h) = (px(BUTTON_W), px(BUTTON_GAP), px(194), px(26));
         let x = (cw - 2 * button_w - gap) / 2;
