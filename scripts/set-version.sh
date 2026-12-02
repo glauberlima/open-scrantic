@@ -5,7 +5,10 @@
 set -euo pipefail
 
 TAG="${1:?usage: set-version.sh vX.Y.Z}"
-case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "Unexpected tag '$TAG'" >&2; exit 1 ;; esac
+if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Unexpected tag '$TAG'" >&2
+  exit 1
+fi
 export VERSION="${TAG#v}"
 
 # perl rather than sed: the same command works with GNU and BSD userlands and on the Windows runner.
