@@ -22,6 +22,7 @@ jobs:
     outputs:
       tag: ${{ steps.next.outputs.tag }}
       skipped: ${{ steps.next.outputs.skipped }}
+      resume: ${{ steps.next.outputs.resume }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,10 +33,18 @@ jobs:
           tool: git-cliff@2.14.2
       - name: Compute next version
         id: next
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Without pipefail a failing git cliff would read as "nothing to release".
           set -o pipefail
           LAST=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || echo "")
+          # A run that pushed the tag but failed before creating the release: publish that tag again.
+          if [ -n "$LAST" ] && ! gh release view "$LAST" >/dev/null 2>&1; then
+            echo "$LAST is tagged but has no GitHub release. Resuming it."
+            { echo "tag=$LAST"; echo "skipped=false"; echo "resume=true"; } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           UNRELEASED=$(git cliff --unreleased --strip all | tr -d '[:space:]')
           if [ -z "$UNRELEASED" ]; then
             echo "No releasable commits since ${LAST:-the beginning}. Skipping."
@@ -63,6 +72,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A resumed release rebuilds the tagged commit, not whatever main has moved on to.
+          ref: ${{ needs.plan.outputs.resume == 'true' && needs.plan.outputs.tag || '' }}
       # The release commit is made only after the builds, so the version is applied here too.
       - run: bash scripts/set-version.sh "$TAG"
       - name: Install toolchain (from rust-toolchain.toml)
@@ -96,6 +107,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A resumed release rebuilds the tagged commit, not whatever main has moved on to.
+          ref: ${{ needs.plan.outputs.resume == 'true' && needs.plan.outputs.tag || '' }}
       - run: bash scripts/set-version.sh "$TAG"
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev pkg-config
@@ -126,6 +139,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # A resumed release rebuilds the tagged commit, not whatever main has moved on to.
+          ref: ${{ needs.plan.outputs.resume == 'true' && needs.plan.outputs.tag || '' }}
       - run: bash scripts/set-version.sh "$TAG"
       - name: Install toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
@@ -154,6 +169,7 @@ jobs:
       contents: write
     env:
       TAG: ${{ needs.plan.outputs.tag }}
+      RESUME: ${{ needs.plan.outputs.resume }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -188,11 +204,17 @@ jobs:
               printf '| %s | %s/%s engines flagged | [View report](%s) |\n' "$name" "$malicious" "$total" "$gui_url"
             done < vt-results.txt
             printf '\n## Running\n\nThe binary contains only the engine. Place it next to the original `SCRANTIC.SCR`, `RESOURCE.MAP` and `RESOURCE.001` files.\n\n---\n\n'
-            git cliff --unreleased --tag "$TAG" --strip header
+            if [ "$RESUME" = "true" ]; then
+              git cliff --latest --strip header
+            else
+              git cliff --unreleased --tag "$TAG" --strip header
+            fi
           } > notes.md
           cat notes.md
 
+      # On a resumed run the release commit and tag are already on main.
       - name: Update version and CHANGELOG
+        if: env.RESUME != 'true'
         run: |
           bash scripts/set-version.sh "$TAG"
           touch CHANGELOG.md
@@ -200,6 +222,7 @@ jobs:
           git diff --stat
 
       - name: Commit, tag, and push
+        if: env.RESUME != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
