@@ -12,7 +12,7 @@ scan_binary() {
 
   echo "Uploading $name to VirusTotal..." >&2
   local body http_code
-  body=$(curl -sS \
+  body=$(curl -sS --retry 3 --retry-delay 15 --max-time 300 \
     --request POST \
     --url "https://www.virustotal.com/api/v3/files" \
     --header "x-apikey: ${VT_API_KEY}" \
@@ -41,10 +41,11 @@ scan_binary() {
     echo "  Poll attempt $attempt/$max_attempts..." >&2
 
     local analysis_response status
-    analysis_response=$(curl -fsS \
+    # A failed poll (rate limit, 5xx) only costs an attempt; the attempt budget decides when to give up.
+    analysis_response=$(curl -fsS --retry 3 --retry-delay 15 --max-time 60 \
       --request GET \
       --url "https://www.virustotal.com/api/v3/analyses/${analysis_id}" \
-      --header "x-apikey: ${VT_API_KEY}")
+      --header "x-apikey: ${VT_API_KEY}") || analysis_response=""
 
     status=$(echo "$analysis_response" | jq -r '.data.attributes.status')
     if [ "$status" = "completed" ]; then
