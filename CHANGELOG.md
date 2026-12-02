@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.6.1 — 2026-12-02
+
+### Bug Fixes
+
+- Open no sound device when sounds are off ([e55bd25](https://github.com/glauberlima/open-scrantic/commit/e55bd25c30f0c898858785b0a441cf06649d706b))
+- Close the settings dialog if a checkbox cannot be created ([f4efde5](https://github.com/glauberlima/open-scrantic/commit/f4efde51e7de1d4aa02aa769cd0626ed9f624004))
+- Name the incomplete install when its files are missing ([522e45d](https://github.com/glauberlima/open-scrantic/commit/522e45dd47947469c71ffa8658dca7456e19b07d))
+- Accept the "Screen Antics I" build of SCRANTIC.SCR (#17) ([a348a12](https://github.com/glauberlima/open-scrantic/commit/a348a12a27b2ce5f209ce35569ef284aea286689))
+- Wrap the ADS tag counter and scene play count ([fe2b7ff](https://github.com/glauberlima/open-scrantic/commit/fe2b7ff9e4a2ba35b1e25c3357c506bce2210ee2))
+- Name both releases in the unsupported-build error ([b3c6b29](https://github.com/glauberlima/open-scrantic/commit/b3c6b2986c6debff57f81f24f5df33b711613874))
+
+
+### Documentation
+
+- Record the original's double chapter advance ([84a8217](https://github.com/glauberlima/open-scrantic/commit/84a8217d84af4244ba2c27059499b4dbf8da902b))
+- Clarify the two supported releases and refresh stale notes ([11dd6b7](https://github.com/glauberlima/open-scrantic/commit/11dd6b785cfd06231f9e10a9e72f47226ab4384b))
+- Add a Contributing section and ways to contribute ([43195b0](https://github.com/glauberlima/open-scrantic/commit/43195b06f115b625a1868509962816159a8c48de))
+- Drop the porting-more-logic guidance now that the port is complete ([3e02bd8](https://github.com/glauberlima/open-scrantic/commit/3e02bd805d3b76f72f8f7ee43468a587d6216c70))
+- Drop the footer and duplicate mentions from the README ([9b93976](https://github.com/glauberlima/open-scrantic/commit/9b93976004cb582a1688a17b6d67b7200a445515))
+
 ## v0.6.0 — 2026-11-12
 
 ### Bug Fixes
