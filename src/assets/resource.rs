@@ -245,8 +245,8 @@ impl Ttm {
                 if nargs > 6 || p + nargs * 2 > code.len() {
                     return Err(AssetError::Format(format!("bad TTM opcode {opcode:04x}")));
                 }
-                for i in 0..nargs {
-                    op.args[i] = u16_at(code, p + i * 2)? as i16;
+                for (i, arg) in op.args[..nargs].iter_mut().enumerate() {
+                    *arg = u16_at(code, p + i * 2)? as i16;
                 }
                 p += nargs * 2;
             }

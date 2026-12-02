@@ -275,7 +275,7 @@ Comments by others, on the repo and on the author's announcement threads:
 
 ### Build from source
 
-Requires Rust 1.99.1 (pinned in `rust-toolchain.toml`). On Linux, also install the ALSA headers and
+Requires Rust 1.100.1 (pinned in `rust-toolchain.toml`). On Linux, also install the ALSA headers and
 `pkg-config` (`libasound2-dev pkg-config` on Debian and Ubuntu).
 
 ```sh
