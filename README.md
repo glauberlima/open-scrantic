@@ -244,12 +244,10 @@ Open Scrantic has also been mentioned elsewhere:
 ### Articles and coverage
 
 - 2026-10-17 · News (in Czech) · [Open Scrantic: Johnny Castaway s pomocí AI](https://radyz.cz/rychle-zpravy/open-scrantic-ozivuje-johnnyho-castawaye-v-rustu-vznikal-s-claude-code-a-rea/) by Radyz
-- 2026-10-17 · Opinion (in Czech) · [Open Scrantic: AI vrací Johnnyho Castawaye](https://radyz.cz/nazory/open-scrantic-johnny-castaway-ai-zachrana-softwaru/) by Radyz
 - 2026-10-18 · Case study · [Open Scrantic: reconstructing the Johnny Castaway screensaver engine](https://awesomerea.org/resources/open-scrantic-screensaver-case/) by AwesomeREA.org
 - 2026-10-18 · Project card · [Johnny Castaway screensaver: reverse engineered with AI](https://reversedwithai.com/p/open-scrantic-johnny-castaway-rust-claude-code) by Reversed with AI
 - 2026-10-18 · Post on X · [@whyamas highlighting the Reversed with AI card](https://x.com/whyamas/status/2111784108414394597)
 - 2026-10-19 · Video · [Seu app favorito já tem cópia?](https://youtu.be/qq54tMuO7pY) by Ai Nico
-- 2026-10-30 · Post on X · [@whyamas sharing the Reversed with AI card again](https://x.com/whyamas/status/2116189662033465360)
 
 ### Lists and catalogs
 
@@ -382,10 +380,3 @@ endorsed by them. It does not include or distribute any original screensaver dat
 ## License
 
 Source code under the [MIT License](LICENSE).
-
-<div align="center">
-
-Made in Campinas, Brazil 🇧🇷 with ❤️ and ☕, [Claude Code](https://claude.com/claude-code) and
-[REA](https://rea.tools/)
-
-</div>
