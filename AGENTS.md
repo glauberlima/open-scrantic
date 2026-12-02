@@ -9,7 +9,8 @@ The binary holds only the engine logic. At runtime it reads the **original insta
 from a directory: `SCRANTIC.SCR` (the original NE executable), `RESOURCE.MAP` and `RESOURCE.001`.
 Never commit screensaver data (the three files are git-ignored).
 
-Behavior was recovered by disassembling `SCRANTIC.SCR`; the disassembly is the ground truth, and
+Behavior was recovered by disassembling `SCRANTIC.SCR` version 1.01 (version 1.0 is also accepted, see
+`build_shift` in `src/assets/exe.rs`); the disassembly is the ground truth, and
 third-party reimplementations (jc_reborn, castaway) are only hints. `docs/ENGINE.md` records the
 recovered formats, VM semantics, story rules, timing and the deliberate deviations from the
 original — read it before changing engine behavior. Code comments cite original addresses

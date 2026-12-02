@@ -13,7 +13,8 @@ see [`../AGENTS.md`](../AGENTS.md). The same structure drawn as flowcharts and s
   `DS:1756`).
 - **No original data in the binary.** Art, scripts, sounds and every logic table are read at runtime
   from the user's original `SCRANTIC.SCR`, `RESOURCE.MAP` and `RESOURCE.001`. Offsets into the
-  executable are validated against known strings, so other builds are rejected.
+  executable are validated against known strings: releases 1.0 and 1.01 are accepted, other builds are
+  rejected.
 - **Original arithmetic.** Wrapping `u16`/`i16` math and the original random number generator
   (`engine/rng.rs`) are kept so that sequences match. Do not use another RNG.
 - **Untrusted input is an error, not a crash.** The original files come from the user's disk and may
@@ -112,7 +113,8 @@ code and the `.scr` has no command line besides what Windows passes.
 4. `Engine::new` loads the palette (`JOHNCAST.PAL`), Johnny's sprites (`JOHNWALK.BMP`) and the
    island, seeds the RNG (warmed up with the Unix time, as the original does with `time()`), and
    puts the title screen (`INTRO.SCR`) in the front canvas.
-5. `Audio::new` opens the default output device; without one the program runs silently.
+5. With `Sounds` on, `Audio::new` opens the default output device; without one the program runs silently.
+   With `Sounds` off no device is opened.
 6. The winit event loop starts. The window is created on `resumed`; the first story step is held
    back by `INTRO_HOLD` (2 s) so the title screen is visible.
 

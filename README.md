@@ -108,20 +108,27 @@ That is all. To try it first without installing, right-click the `.scr` and choo
 
 ## What you need
 
-The three files from the original _Screen Antics: Johnny Castaway_ installation (Windows 3.1), all in
-one folder next to the program. Two releases are supported, version 1.01 (January 1993) and the first
-release (September 1992); use the three files of one release together:
+The three files of an original _Screen Antics: Johnny Castaway_ installation (Windows 3.1), all in one folder
+next to the program. Two releases are supported:
 
-| File           | Size (1.01) | Size (1992) | What it is                           |
-| -------------- | ----------- | ----------- | ------------------------------------ |
-| `SCRANTIC.SCR` | 295,952     | 295,952     | the original screensaver program     |
-| `RESOURCE.MAP` | 1,461       | 1,453       | index of the screensaver's resources |
-| `RESOURCE.001` | 1,175,645   | 1,175,278   | the images and animation scripts     |
+| Release | Date              | Notes                                                                                                                                          |
+| ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.01    | 4 January 1993    | the release this project was reverse-engineered from                                                                                           |
+| 1.0     | 17 September 1992 | the first release; support added and tested by [@1701](https://github.com/1701) in [#17](https://github.com/glauberlima/open-scrantic/pull/17) |
+
+| File           | Size (1.01) | Size (1.0) | What it is                           |
+| -------------- | ----------- | ---------- | ------------------------------------ |
+| `SCRANTIC.SCR` | 295,952     | 295,952    | the original screensaver program     |
+| `RESOURCE.MAP` | 1,461       | 1,453      | index of the screensaver's resources |
+| `RESOURCE.001` | 1,175,645   | 1,175,278  | the images and animation scripts     |
+
+The size of `RESOURCE.MAP` tells which release you have. Use all three files from the same release; mixing
+them is untested. The files of 1.0 carry no version number; it comes from the release history.
 
 <details>
 <summary>Check that your files are the right ones</summary>
 
-Version 1.01, 4 January 1993:
+1.01 (4 January 1993):
 
 | File           | SHA-256                                                            |
 | -------------- | ------------------------------------------------------------------ |
@@ -129,7 +136,7 @@ Version 1.01, 4 January 1993:
 | `RESOURCE.MAP` | `3d9ec330aab96bbe5a44ce34f5945703862e82b195088590b7adfef5d7345da7` |
 | `RESOURCE.001` | `df9c2213f7c0abacf4e302cb53a476f9f220579c07ba350b167e351eed548eae` |
 
-First release, 17 September 1992 (no version number; its window title reads `Screen Antics I`):
+1.0 (17 September 1992):
 
 | File           | SHA-256                                                            |
 | -------------- | ------------------------------------------------------------------ |
@@ -196,9 +203,8 @@ The art, animation scripts and sounds are copyrighted by their owners. This proj
 only the engine and reads those assets when it runs.
 
 **Does it work with any build of the screensaver?**
-No. The loader checks known strings in `SCRANTIC.SCR` and accepts two builds: version 1.01 (January 1993)
-and the first release (September 1992); see [What you need](#what-you-need) for their hashes. Other
-builds of the executable are rejected.
+Only the two releases listed in [What you need](#what-you-need). The loader checks known strings in
+`SCRANTIC.SCR` and rejects other builds.
 
 **Where is my progress saved?**
 In `SCRANTIC.INI` (see [Settings](#settings)).
