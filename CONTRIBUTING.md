@@ -5,6 +5,18 @@ disassembly of the original `SCRANTIC.SCR`, so changes are judged against the or
 
 Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Ways to contribute
+
+- **Report a difference from the original**: a scene, sound, timing or story event that does not match
+  Johnny Castaway as you remember it or as it runs in Windows 3.1 (a video or a screenshot helps most).
+- **Report a bug** on your platform (Windows, macOS, Linux): see [Reporting a bug](#reporting-a-bug).
+- **Improve the docs**: README, `docs/ENGINE.md`, `docs/ARCHITECTURE.md`.
+- **Review pull requests.**
+
+New here? Look for issues labeled
+[`good first issue`](https://github.com/glauberlima/open-scrantic/labels/good%20first%20issue) or
+[`help wanted`](https://github.com/glauberlima/open-scrantic/labels/help%20wanted).
+
 ## Before you start
 
 - Read [`docs/ENGINE.md`](docs/ENGINE.md) (recovered formats, VM semantics, story rules and the deliberate

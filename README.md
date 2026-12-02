@@ -343,12 +343,6 @@ Architecture (the full write-up, with the data flow and how a frame is produced,
 See [`AGENTS.md`](AGENTS.md) for the full architecture notes and conventions, and
 [`docs/DIAGRAMS.md`](docs/DIAGRAMS.md) for the main loop and the frame pipeline drawn as diagrams.
 
-### Contributing
-
-Contributions are welcome: see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the checks to run, the commit
-convention and how to check a change against the original, and the
-[Code of Conduct](CODE_OF_CONDUCT.md). Never commit screensaver data.
-
 ### Releases
 
 CI (format, clippy, release build on Linux, macOS and Windows) runs on every pull request and push to
@@ -357,6 +351,17 @@ version from the Conventional Commits since the last tag (git-cliff), builds the
 scans them with VirusTotal, commits the updated `CHANGELOG.md`, tags the version and publishes the
 GitHub release with the binaries and their SHA-256 checksums. If no commit since the last tag
 deserves a release (`feat`, `fix`, `perf`, `refactor`, `docs`), nothing is published.
+
+## Contributing
+
+This project exists thanks to all the people who contribute. Bug reports, differences from the original,
+docs fixes and code are all welcome: see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the ways to help, the
+checks to run, the commit convention and how to check a change against the original, and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Never commit screensaver data.
+
+<a href="https://github.com/glauberlima/open-scrantic/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=glauberlima/open-scrantic" alt="Contributors" />
+</a>
 
 ## AI disclosure
 
