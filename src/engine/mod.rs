@@ -208,6 +208,8 @@ impl Engine {
             (c.year, c.month, c.day) = (clock.year, clock.month, clock.day);
             c.intro_saved = 0;
         }
+        // State 3 (chapter already advanced in `step`) counts too, as in the original: see "A completed
+        // chapter can advance twice" in docs/ENGINE.md.
         if self.story_state != 0 && c.intro <= c.num_days {
             c.intro += 1;
             c.intro_saved = c.intro;

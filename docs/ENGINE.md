@@ -156,6 +156,13 @@ not "fix" them:
 - **A chapter scene can be dropped from its session**: the opening scene of a non-final chapter
   joins the plan only on a 5% roll per pick (50% for scenes with flag 1). If the budget runs out
   first, it is never played, yet the chapter still advances (`seg4:08b9`, `0ba5`).
+- **A completed chapter can advance twice**: finishing the chapter scene advances `Introduction`
+  and leaves the story flag (`DS:30EE`) at 3 (`seg4:0861`). The next session's day check
+  (`seg4:0c1a`) advances it again whenever the flag is non-zero and `Introduction <= NumDays`. On
+  the same calendar day that test fails, but if that session starts on a new day `NumDays` has just
+  caught up, so the second advance goes through and the next chapter is skipped. (`DS:30F0`, also
+  tested there, is always 1: `seg4:06eb` sets it right before the only call path, `06f2` → `0540`
+  → `063b`.)
 - **The final-scene pick can spin**: it repeats until the scene differs from the previous final
   one, with no exit (`seg4:0911`). The port bounds this (`MAX_FINAL_PICKS`) and falls back to the
   first final scene; see the deliberate differences below.
