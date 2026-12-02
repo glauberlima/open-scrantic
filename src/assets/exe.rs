@@ -60,17 +60,34 @@ const PATH_JUMP_TABLE: usize = 0x04FB;
 /// Largest total of WAVE bytes decoded; the genuine sounds are far below this.
 const MAX_SOUND_BYTES: usize = 16 << 20;
 
+/// The window title string at `DS:1CD4` in the first release (September 1992), two bytes longer than in 1.01.
+const TITLE_SCREEN_ANTICS_I: &[u8] = b"Screen Antics I\0";
+
+/// How far the data after the window title at `DS:1CD4` (the RNG state at `DS:1CE2` and `WAVESFX%d` at
+/// `DS:1D56`) sits from where it is in version 1.01 (January 1993), or `None` for an unknown build. The first
+/// release (September 1992) agrees with 1.01 up to that title, which reads `Screen Antics I` there and moves
+/// everything after it two bytes on.
+fn build_shift(ds: &[u8]) -> Option<usize> {
+    if ds.get(0x1681..0x168D) != Some(b"ACTIVITY.ADS".as_slice()) {
+        return None;
+    }
+    if ds.get(0x1D56..0x1D5F) == Some(b"WAVESFX%d".as_slice()) {
+        return Some(0);
+    }
+    let title = 0x1CD4..0x1CD4 + TITLE_SCREEN_ANTICS_I.len();
+    (ds.get(title) == Some(TITLE_SCREEN_ANTICS_I) && ds.get(0x1D58..0x1D61) == Some(b"WAVESFX%d".as_slice()))
+        .then_some(2)
+}
+
 impl ExeData {
     pub fn parse(exe: &[u8]) -> Result<Self> {
         let ne = NeFile::parse(exe)?;
         let ds = ne.segment(DATA_SEGMENT)?;
-        if ds.get(0x1681..0x168D) != Some(b"ACTIVITY.ADS".as_slice())
-            || ds.get(0x1D56..0x1D5F) != Some(b"WAVESFX%d".as_slice())
-        {
+        let Some(shift) = build_shift(ds) else {
             return Err(AssetError::Format(
                 "unsupported SCRANTIC.SCR build (expected the 1992 release)".into(),
             ));
-        }
+        };
 
         let mut ads_names = HashMap::new();
         let mut p = 0x166E;
@@ -160,7 +177,7 @@ impl ExeData {
 
         let mut rng_table = [0u16; 56];
         for (i, v) in rng_table.iter_mut().enumerate() {
-            *v = u16_at(ds, 0x1CE6 + i * 2)?;
+            *v = u16_at(ds, 0x1CE6 + shift + i * 2)?;
         }
         let seq =
             |o: usize| -> Result<Vec<u8>> { Ok(bytes(ds, o, 8)?.iter().copied().take_while(|&b| b != 0xFF).collect()) };
@@ -175,8 +192,8 @@ impl ExeData {
             walk_turns,
             routes,
             rng_table,
-            rng_j: u16_at(ds, 0x1CE2)? as usize,
-            rng_k: u16_at(ds, 0x1CE4)? as usize,
+            rng_j: u16_at(ds, 0x1CE2 + shift)? as usize,
+            rng_k: u16_at(ds, 0x1CE4 + shift)? as usize,
             whitecap_seqs: [seq(0x268)?, seq(0x270)?, seq(0x278)?],
         })
     }
@@ -309,6 +326,24 @@ mod tests {
     /// Minimal synthetic NE with one WAVE resource of `wav_len` bytes that `n` name-table entries
     /// (`WAVESFX1..=n`) all point at.
     fn aliasing_exe(n: usize, wav_len: usize) -> Vec<u8> {
+        synthetic_exe(n, wav_len, |ds| {
+            ds[0x1D56..0x1D5F].copy_from_slice(b"WAVESFX%d");
+        })
+    }
+
+    /// The build whose window title at `DS:1CD4` is `Screen Antics I`, with the RNG state (j = 24, k = 55)
+    /// and `WAVESFX%d` two bytes further on.
+    fn screen_antics_i_exe() -> Vec<u8> {
+        synthetic_exe(1, 64, |ds| {
+            ds[0x1CD4..0x1CE4].copy_from_slice(TITLE_SCREEN_ANTICS_I);
+            put16(ds, 0x1CE4, 24);
+            put16(ds, 0x1CE6, 55);
+            ds[0x1D58..0x1D61].copy_from_slice(b"WAVESFX%d");
+        })
+    }
+
+    /// Minimal synthetic NE as in `aliasing_exe`; `build` writes the build-specific data-segment bytes.
+    fn synthetic_exe(n: usize, wav_len: usize, build: impl Fn(&mut [u8])) -> Vec<u8> {
         let mut f = vec![0u8; 0x200];
         f[..2].copy_from_slice(b"MZ");
         put16(&mut f, 0x3C, 0x40);
@@ -323,7 +358,7 @@ mod tests {
         let ds_off = align(&mut f);
         let mut ds = vec![0u8; 0x2000];
         ds[0x1681..0x168D].copy_from_slice(b"ACTIVITY.ADS");
-        ds[0x1D56..0x1D5F].copy_from_slice(b"WAVESFX%d");
+        build(&mut ds);
         f.extend_from_slice(&ds);
         put16(&mut f, seg(14), (ds_off >> 4) as u16);
         put16(&mut f, seg(14) + 2, 0x2000);
@@ -381,6 +416,33 @@ mod tests {
     fn aliased_sound_names_decode_within_budget() {
         let exe = aliasing_exe(2, 256 << 10);
         assert_eq!(ExeData::parse(&exe).expect("two aliases fit").sounds.len(), 2);
+    }
+
+    #[test]
+    fn screen_antics_i_build_reads_the_shifted_rng_state() {
+        let exe = ExeData::parse(&screen_antics_i_exe()).expect("Screen Antics I build is supported");
+        assert_eq!((exe.rng_j, exe.rng_k), (24, 55));
+    }
+
+    #[test]
+    fn shifted_sound_format_without_the_title_is_rejected() {
+        let exe = synthetic_exe(1, 64, |ds| {
+            ds[0x1D58..0x1D61].copy_from_slice(b"WAVESFX%d");
+        });
+        assert!(ExeData::parse(&exe).is_err());
+    }
+
+    #[test]
+    fn build_shift_tells_the_two_builds_apart() {
+        let mut ds = vec![0u8; 0x2000];
+        assert_eq!(build_shift(&ds), None);
+        ds[0x1681..0x168D].copy_from_slice(b"ACTIVITY.ADS");
+        ds[0x1D56..0x1D5F].copy_from_slice(b"WAVESFX%d");
+        assert_eq!(build_shift(&ds), Some(0));
+        ds[0x1D56..0x1D61].fill(0);
+        ds[0x1CD4..0x1CE4].copy_from_slice(TITLE_SCREEN_ANTICS_I);
+        ds[0x1D58..0x1D61].copy_from_slice(b"WAVESFX%d");
+        assert_eq!(build_shift(&ds), Some(2));
     }
 
     #[test]

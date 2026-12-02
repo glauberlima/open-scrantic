@@ -109,22 +109,33 @@ That is all. To try it first without installing, right-click the `.scr` and choo
 ## What you need
 
 The three files from the original _Screen Antics: Johnny Castaway_ installation (Windows 3.1), all in
-one folder next to the program:
+one folder next to the program. Two releases are supported, version 1.01 (January 1993) and the first
+release (September 1992); use the three files of one release together:
 
-| File           | Size      | What it is                           |
-| -------------- | --------- | ------------------------------------ |
-| `SCRANTIC.SCR` | 295,952   | the original screensaver program     |
-| `RESOURCE.MAP` | 1,461     | index of the screensaver's resources |
-| `RESOURCE.001` | 1,175,645 | the images and animation scripts     |
+| File           | Size (1.01) | Size (1992) | What it is                           |
+| -------------- | ----------- | ----------- | ------------------------------------ |
+| `SCRANTIC.SCR` | 295,952     | 295,952     | the original screensaver program     |
+| `RESOURCE.MAP` | 1,461       | 1,453       | index of the screensaver's resources |
+| `RESOURCE.001` | 1,175,645   | 1,175,278   | the images and animation scripts     |
 
 <details>
 <summary>Check that your files are the right ones</summary>
+
+Version 1.01, 4 January 1993:
 
 | File           | SHA-256                                                            |
 | -------------- | ------------------------------------------------------------------ |
 | `SCRANTIC.SCR` | `7811b526b36bba2f08326d7a680f2f063190b4278e5a36393fde5a02080b0262` |
 | `RESOURCE.MAP` | `3d9ec330aab96bbe5a44ce34f5945703862e82b195088590b7adfef5d7345da7` |
 | `RESOURCE.001` | `df9c2213f7c0abacf4e302cb53a476f9f220579c07ba350b167e351eed548eae` |
+
+First release, 17 September 1992 (no version number; its window title reads `Screen Antics I`):
+
+| File           | SHA-256                                                            |
+| -------------- | ------------------------------------------------------------------ |
+| `SCRANTIC.SCR` | `f0552c281a2a9b367ad5f41402a907a3c99e73ad0a221ba14d063e31cff594ac` |
+| `RESOURCE.MAP` | `976f15ea100a84244b0b5b11a5255f936ded6d744c4adbbd03c66da78a804d18` |
+| `RESOURCE.001` | `eea4138ea958ac101eaa58b5a5a5608cde4f0d65467c0216bcb8b425d76f37b5` |
 
 Run `shasum -a 256 SCRANTIC.SCR RESOURCE.MAP RESOURCE.001` (macOS) or `sha256sum` (Linux) and compare.
 On Windows, use `certutil -hashfile <file> SHA256`.
@@ -185,7 +196,9 @@ The art, animation scripts and sounds are copyrighted by their owners. This proj
 only the engine and reads those assets when it runs.
 
 **Does it work with any build of the screensaver?**
-No. The loader checks known strings in `SCRANTIC.SCR` and rejects other builds of the executable.
+No. The loader checks known strings in `SCRANTIC.SCR` and accepts two builds: version 1.01 (January 1993)
+and the first release (September 1992); see [What you need](#what-you-need) for their hashes. Other
+builds of the executable are rejected.
 
 **Where is my progress saved?**
 In `SCRANTIC.INI` (see [Settings](#settings)).
