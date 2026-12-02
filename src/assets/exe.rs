@@ -60,13 +60,13 @@ const PATH_JUMP_TABLE: usize = 0x04FB;
 /// Largest total of WAVE bytes decoded; the genuine sounds are far below this.
 const MAX_SOUND_BYTES: usize = 16 << 20;
 
-/// The window title string at `DS:1CD4` in the build whose title is two bytes longer than the other one's.
+/// The window title string at `DS:1CD4` in the first release (September 1992), two bytes longer than in 1.01.
 const TITLE_SCREEN_ANTICS_I: &[u8] = b"Screen Antics I\0";
 
 /// How far the data after the window title at `DS:1CD4` (the RNG state at `DS:1CE2` and `WAVESFX%d` at
-/// `DS:1D56`) sits from where it is in the reference build, or `None` for an unknown build. Two 1992 builds
-/// are known: their data segments agree up to that title, which reads `Screen Antics I` in one of them and
-/// moves everything after it two bytes on.
+/// `DS:1D56`) sits from where it is in version 1.01 (January 1993), or `None` for an unknown build. The first
+/// release (September 1992) agrees with 1.01 up to that title, which reads `Screen Antics I` there and moves
+/// everything after it two bytes on.
 fn build_shift(ds: &[u8]) -> Option<usize> {
     if ds.get(0x1681..0x168D) != Some(b"ACTIVITY.ADS".as_slice()) {
         return None;
