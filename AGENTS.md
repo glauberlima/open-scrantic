@@ -14,7 +14,7 @@ Behavior was recovered by disassembling `SCRANTIC.SCR` version 1.01 (version 1.0
 third-party reimplementations (jc_reborn, castaway) are only hints. `docs/ENGINE.md` records the
 recovered formats, VM semantics, story rules, timing and the deliberate deviations from the
 original — read it before changing engine behavior. Code comments cite original addresses
-(`seg10:1acb`, `DS:1756`); keep that convention when porting more logic.
+(`seg10:1acb`, `DS:1756`); keep that convention when changing engine logic.
 
 ## Commands
 

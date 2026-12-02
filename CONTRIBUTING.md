@@ -42,13 +42,6 @@ and `cargo test --features screensaver`: without the flag those files are not co
 The tests that need the real files pass without doing anything when `OPEN_SCRANTIC_DATA` is not set, so set it
 to a directory with the three files before trusting a green run.
 
-## Porting more logic
-
-1. Find the behavior in the disassembly and record its address in a comment (`seg10:1acb`, `DS:1756`).
-2. Keep the original's integer widths and wrapping, and its random number generator (`engine/rng.rs`).
-3. Take time from `Engine::now` or the injected `Clock`, never from the system clock.
-4. If you deviate on purpose, document it under *Deliberate differences* in `docs/ENGINE.md`.
-
 ## Checking a rendering change
 
 `examples/snapshot.rs` runs the engine headless with a fixed clock and writes PNGs, which makes a change

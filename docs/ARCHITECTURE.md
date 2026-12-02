@@ -276,12 +276,3 @@ persisted.
   It can preset the story day, the time of day, the calendar day (`DATE=MMDD`, which selects the holiday
   decoration) and a single scene, which makes it the way to verify rendering changes.
 - **`OPEN_SCRANTIC_DEBUG=1`** prints each session's plan and every finished scene.
-
-## Porting more logic
-
-1. Find the behavior in the disassembly and record its address in a comment.
-2. Keep the original's integer widths and wrapping; do not use another RNG.
-3. Take time from `Engine::now` / the injected `Clock`, never from the system clock.
-4. If you deviate on purpose, document it under *Deliberate differences* in
-   [`ENGINE.md`](ENGINE.md).
-5. Check the result with the snapshot example, with `cargo clippy --all-targets` at zero warnings.
